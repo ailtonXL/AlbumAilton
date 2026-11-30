@@ -21,5 +21,6 @@ Layouts disponíveis: `one` (1 foto), `two` (2 fotos), `trio` (3 fotos) e `note`
 ## Navegação
 
 - Rolar para baixo (ou de lado no trackpad) folheia as páginas.
+- No celular, deslize para o lado para virar uma página por vez. Rolar para baixo também funciona e para sempre numa página inteira.
 - As setas ← e → do teclado avançam uma página.
 - No fim, o botão "Fechar o álbum" volta ao início e fecha a capa.

@@ -92,6 +92,10 @@ const back = document.getElementById("back");
 const openBtn = document.getElementById("openBtn");
 const closeBtn = document.getElementById("closeBtn");
 const pager = document.getElementById("pager");
+const hint = document.getElementById("hint");
+const stage = document.querySelector(".stage");
+const isTouch = window.matchMedia("(pointer: coarse)").matches;
+if (isTouch) hint.textContent = "Deslize para folhear as páginas";
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function criarFoto(f, i) {
@@ -154,16 +158,53 @@ let closedX = 0;
 let openX = 0;
 let maxP = 0;
 let ticking = false;
+let narrow = false;
+let stops = []; // posição de rolagem em que cada página fica centralizada
+let lastW = 0;
+let lastPw = 0;
+
+const snaps = pages.map(() => {
+  const el = document.createElement("span");
+  el.className = "snap";
+  album.append(el);
+  return el;
+});
 
 function layout() {
   vw = window.innerWidth;
   pw = pages[0].offsetWidth;
-  const narrow = vw < pw * 2 + 48;
+  // Na barra de endereço do celular a altura muda o tempo todo: só refaz se a largura mudou
+  if (vw === lastW && pw === lastPw && stops.length) return update();
+  lastW = vw;
+  lastPw = pw;
+
+  narrow = vw < pw * 2 + 48;
+  root.classList.toggle("is-narrow", narrow && isOpen);
   closedX = vw / 2 - pw * 1.5; // capa (folha de rosto) centralizada
   openX = narrow ? closedX : (vw - pw * 2) / 2; // página dupla centralizada
   maxP = Math.max(0, back.offsetLeft + back.offsetWidth / 2 + openX - vw / 2);
-  album.style.height = `${maxP + window.innerHeight}px`;
+  album.style.height = `${maxP + stage.offsetHeight}px`;
+
+  stops = pages.map((pg) =>
+    Math.round(Math.min(Math.max(openX + pg.offsetLeft + pg.offsetWidth / 2 - vw / 2, 0), maxP))
+  );
+  stops[0] = 0;
+  snaps.forEach((el, i) => (el.style.top = `${stops[i]}px`));
   update();
+}
+
+function paginaAtual() {
+  const p = progress();
+  let idx = 0;
+  stops.forEach((s, i) => {
+    if (Math.abs(s - p) < Math.abs(stops[idx] - p)) idx = i;
+  });
+  return idx;
+}
+
+function irPara(i) {
+  const alvo = Math.min(Math.max(i, 0), stops.length - 1);
+  window.scrollTo({ top: album.offsetTop + stops[alvo], behavior: reduceMotion.matches ? "auto" : "smooth" });
 }
 
 function progress() {
@@ -189,15 +230,7 @@ function update() {
     return true;
   });
 
-  // Página atual (a mais próxima do centro da tela)
-  let atual = 0;
-  let melhor = Infinity;
-  pages.forEach((pg, i) => {
-    const centro = x + pg.offsetLeft + pg.offsetWidth / 2;
-    const dist = Math.abs(centro - vw / 2);
-    if (dist < melhor) { melhor = dist; atual = i; }
-  });
-  pager.textContent = `página ${atual + 1} de ${pages.length}`;
+  pager.textContent = `página ${paginaAtual() + 1} de ${pages.length}`;
 
   root.classList.toggle("has-scrolled", window.scrollY > 40);
 }
@@ -218,6 +251,7 @@ function abrir() {
   track.classList.add("is-animating");
   cover.classList.add("is-open");
   root.classList.remove("is-closed");
+  root.classList.toggle("is-narrow", narrow);
   update();
   setTimeout(() => {
     track.classList.remove("is-animating");
@@ -234,7 +268,7 @@ function fechar() {
 
   const esperarTopo = () => {
     if (window.scrollY > 2) return requestAnimationFrame(esperarTopo);
-    root.classList.remove("is-ready");
+    root.classList.remove("is-ready", "is-narrow");
     isOpen = false;
     track.classList.add("is-animating");
     cover.classList.remove("is-open");
@@ -269,6 +303,38 @@ window.addEventListener(
   { passive: false }
 );
 
+// No celular, deslizar de lado vira a página
+let toque = null;
+window.addEventListener(
+  "touchstart",
+  (e) => {
+    if (!isOpen || e.touches.length !== 1) return (toque = null);
+    toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, pagina: paginaAtual() };
+  },
+  { passive: true }
+);
+window.addEventListener(
+  "touchmove",
+  (e) => {
+    if (!toque) return;
+    const dx = e.touches[0].clientX - toque.x;
+    const dy = e.touches[0].clientY - toque.y;
+    // Gesto lateral: impede o "voltar" do navegador e a rolagem vertical
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8 && e.cancelable) e.preventDefault();
+  },
+  { passive: false }
+);
+window.addEventListener("touchend", (e) => {
+  if (!toque) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - toque.x;
+  const dy = t.clientY - toque.y;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    irPara(toque.pagina + (dx < 0 ? 1 : -1));
+  }
+  toque = null;
+});
+
 // Setas do teclado avançam uma página
 window.addEventListener("keydown", (e) => {
   if (!isOpen) {
@@ -277,8 +343,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
     e.preventDefault();
-    const dir = e.key === "ArrowRight" ? 1 : -1;
-    window.scrollBy({ top: dir * pw, behavior: reduceMotion.matches ? "auto" : "smooth" });
+    irPara(paginaAtual() + (e.key === "ArrowRight" ? 1 : -1));
   }
 });
 
