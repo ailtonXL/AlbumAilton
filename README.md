@@ -24,12 +24,25 @@ Layouts disponíveis: `one` (1 foto em pé), `par` (2 fotos em pé), `two` (2 fo
 
 No `script.js`, procure por `layout: "texto"` e edite o `titulo`, o `texto` e a `assinatura`. Em telas largas, os textos ficam à esquerda, de frente para as fotos. Se você adicionar ou remover uma página no meio da lista, as seguintes trocam de lado.
 
+## Música
+
+O player fica no canto superior direito. O primeiro botão toca e pausa; a nota musical abre o tempo e o volume. A música não começa sozinha.
+
+Para trocar, coloque um arquivo MP3, M4A ou WAV na pasta `musicas/` e edite a lista `MUSICAS` no `player.js`:
+
+```js
+{ src: "musicas/nossa-musica.mp3", titulo: "Nossa música", artista: "Nome do artista" }
+```
+
+Com mais de uma música, aparecem os botões de anterior e próxima. O "Tema do álbum" é um instrumental original, feito para este álbum.
+
 ## Navegação
 
 - Arraste a página com o mouse ou com o dedo. Se soltar no começo, ela volta.
 - Clique ou toque no lado direito para avançar e no esquerdo para voltar.
 - Também funcionam as setas na tela, as teclas ← e → e a roda do mouse.
 - Em telas largas aparecem duas páginas. No celular, uma por vez.
+- Para voltar à capa, use o botão "Voltar à capa" em qualquer página ou volte mais uma vez a partir da primeira.
 - No fim, o botão "Fechar o álbum" volta as folhas e fecha a capa.
 
 Para deixar a virada mais rápida ou mais lenta, mude `TEMPO_VIRADA` no `script.js`.

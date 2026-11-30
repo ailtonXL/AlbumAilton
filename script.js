@@ -174,6 +174,7 @@ const folhas = $("folhas");
 const cover = $("cover");
 const openBtn = $("openBtn");
 const closeBtn = $("closeBtn");
+const capaBtn = $("capaBtn");
 const prevBtn = $("prevBtn");
 const nextBtn = $("nextBtn");
 const pager = $("pager");
@@ -279,6 +280,7 @@ let virada = null; // folha que está virando agora
 let quadro = 0; // requestAnimationFrame em andamento
 let fila = 0; // viradas pedidas durante outra virada
 let gesto = null; // dedo ou mouse arrastando a página
+let fecharDepois = false; // pediu a capa no meio de uma virada
 
 const total = () => (estreito ? paginas.length : faces.length / 2);
 const ladoEsq = (v) => (estreito ? null : faces[v * 2]);
@@ -309,7 +311,7 @@ function atualizar() {
   pager.textContent = esq
     ? `páginas ${esq} e ${dir} de ${paginas.length}`
     : `página ${dir} de ${paginas.length}`;
-  prevBtn.disabled = vista === 0;
+  prevBtn.setAttribute("aria-label", vista === 0 ? "Voltar à capa" : "Página anterior");
   nextBtn.disabled = vista === total() - 1;
   root.classList.toggle("has-turned", vista > 0);
 
@@ -448,10 +450,17 @@ function soltarVirada(concluir, duracao = TEMPO_VIRADA, curva = suave) {
       return;
     }
     terminarVirada();
-    if (fila && aberto && !ocupado) {
+    if (!aberto || ocupado) return;
+    if (fecharDepois) {
+      fechar();
+      return;
+    }
+    if (fila) {
       const dir = Math.sign(fila);
       fila -= dir;
-      virar(dir);
+      // Cliques acumulados param na primeira página, sem fechar a capa
+      if (vista + dir < 0) fila = 0;
+      else virar(dir);
     }
   };
   quadro = requestAnimationFrame(passo);
@@ -474,6 +483,7 @@ function terminarVirada() {
 function cancelarVirada() {
   fila = 0;
   gesto = null;
+  fecharDepois = false;
   if (virada) terminarVirada();
 }
 
@@ -498,7 +508,11 @@ function virar(dir) {
     fila = limitar(fila + dir, -2, 2);
     return;
   }
-  if (vista + dir < 0 || vista + dir >= total()) {
+  if (vista + dir < 0) {
+    fechar(); // antes da primeira página vem a capa
+    return;
+  }
+  if (vista + dir >= total()) {
     fila = 0;
     return;
   }
@@ -524,9 +538,15 @@ function abrir() {
 }
 
 function fechar() {
-  if (!aberto || ocupado || virada) return;
+  if (!aberto || ocupado) return;
+  if (virada) {
+    fecharDepois = true; // espera a folha terminar de virar
+    return;
+  }
   ocupado = true;
   fila = 0;
+  gesto = null;
+  fecharDepois = false;
   // Volta todas as folhas de uma vez e depois fecha a capa
   irPara(0, () => {
     root.classList.remove("is-ready");
@@ -545,6 +565,7 @@ function fechar() {
 openBtn.addEventListener("click", abrir);
 cover.addEventListener("click", abrir);
 closeBtn.addEventListener("click", fechar);
+capaBtn.addEventListener("click", fechar);
 prevBtn.addEventListener("click", () => virar(-1));
 nextBtn.addEventListener("click", () => virar(1));
 window.addEventListener("resize", ajustar);
@@ -596,6 +617,7 @@ function terminarGesto(e) {
   if (e.type !== "pointerup") return;
   if (g.moveu) {
     if (reduceMotion.matches) virar(dx < 0 ? 1 : -1);
+    else if (vista === 0 && dx > 60) fechar(); // puxou a primeira página para a direita
     return;
   }
   if (Math.hypot(dx, e.clientY - g.y) > 8) return;
@@ -617,6 +639,7 @@ window.addEventListener(
   "wheel",
   (e) => {
     if (!aberto || e.ctrlKey) return; // ctrl + roda = zoom
+    if (e.target.closest?.(".player")) return; // mexendo na música
     e.preventDefault();
     // Uma virada por gesto: a inércia do trackpad não vira várias páginas
     if (e.timeStamp - ultimaRolagem > 180) {
@@ -636,6 +659,7 @@ window.addEventListener(
 
 window.addEventListener("keydown", (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest?.(".player")) return; // as setas mudam o tempo e o volume
   if (!aberto) {
     if (e.key === "Enter" && document.activeElement === document.body) abrir();
     return;

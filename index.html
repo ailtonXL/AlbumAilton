@@ -46,6 +46,53 @@
     </div>
   </main>
 
+  <button class="capa-btn" id="capaBtn" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    Voltar à capa
+  </button>
+
+  <section class="player" id="player" aria-label="Música do álbum">
+    <div class="player__barra">
+      <button class="player__btn" id="tocarBtn" type="button" aria-label="Tocar música">
+        <svg class="icone-tocar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        <svg class="icone-pausar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z"/></svg>
+      </button>
+      <button class="player__btn" id="painelBtn" type="button" aria-label="Abrir controles da música" aria-expanded="false" aria-controls="playerPainel">
+        <svg class="icone-linha" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+      </button>
+    </div>
+
+    <div class="player__painel" id="playerPainel" hidden>
+      <div class="player__topo">
+        <div class="player__nome">
+          <p class="player__titulo" id="musicaTitulo"></p>
+          <p class="player__artista" id="musicaArtista"></p>
+        </div>
+        <button class="player__btn" id="musicaAnterior" type="button" aria-label="Música anterior" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.2v12H6zM18 6v12l-8.5-6z"/></svg>
+        </button>
+        <button class="player__btn" id="musicaProxima" type="button" aria-label="Próxima música" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 6H18v12h-2.2zM6 6v12l8.5-6z"/></svg>
+        </button>
+      </div>
+
+      <input class="player__faixa" id="musicaTempo" type="range" min="0" max="0" step="0.1" value="0" aria-label="Posição da música" disabled>
+      <div class="player__tempos" aria-hidden="true">
+        <span id="musicaAgora">0:00</span>
+        <span id="musicaTotal">0:00</span>
+      </div>
+
+      <label class="player__volume" id="linhaVolume">
+        <span>Volume</span>
+        <input class="player__faixa" id="musicaVolume" type="range" min="0" max="1" step="0.05" value="0.6">
+      </label>
+
+      <p class="player__aviso" id="musicaAviso" role="status" hidden></p>
+    </div>
+
+    <audio id="audio" preload="metadata"></audio>
+  </section>
+
   <div class="hud">
     <button class="btn btn--open" id="openBtn" type="button">Abrir o álbum</button>
     <nav class="controles" aria-label="Páginas do álbum">
@@ -61,5 +108,6 @@
   </div>
 
   <script src="script.js"></script>
+  <script src="player.js"></script>
 </body>
 </html>
