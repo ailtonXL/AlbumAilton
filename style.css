@@ -15,6 +15,10 @@
 
   --ease-book: cubic-bezier(.62, .04, .24, 1);
   --open-time: 1.7s;
+
+  /* A folha que vira é cortada em faixas (igual ao FAIXAS do script.js) */
+  --faixas: 12;
+  --faixa: calc(var(--pw) / var(--faixas));
 }
 
 @supports (height: 1svh) {
@@ -42,21 +46,12 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-/* No celular a rolagem para página a página */
-html.is-narrow { scroll-snap-type: y mandatory; }
-.snap {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  scroll-snap-align: start;
-  pointer-events: none;
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
-
-html, body { margin: 0; }
-
-html.is-closed,
-html.is-closed body { overflow: hidden; }
 
 body {
   font-family: "Figtree", system-ui, sans-serif;
@@ -69,62 +64,145 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- Palco e trilho horizontal ---------- */
-
-.album { position: relative; }
+/* ---------- Palco e livro ---------- */
 
 .stage {
-  position: sticky;
-  top: 0;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
   display: flex;
   align-items: center;
+  justify-content: center;
+}
+
+/* Livro aberto: duas páginas com a lombada no meio */
+.livro {
+  position: relative;
+  flex: none;
+  width: calc(var(--pw) * 2);
+  height: var(--ph);
+  margin-top: -5vh;
   perspective: 2600px;
   perspective-origin: 50% 40%;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform var(--open-time) var(--ease-book);
 }
 
-.track {
-  position: relative;
-  display: flex;
-  transform-style: preserve-3d;
-  will-change: transform;
-  margin-top: -3vh;
+/* Fechado, ou no celular: só a metade direita fica no centro da tela */
+.is-closed .livro,
+.is-narrow .livro { transform: translateX(calc(var(--pw) * -.5)); }
+
+html.is-ready .livro { cursor: grab; }
+html.is-turning .livro { cursor: grabbing; }
+
+/* Capa de trás, por baixo das páginas */
+.base {
+  position: absolute;
+  z-index: 0;
+  inset: -7px -9px -7px 50%;
+  border-radius: 2px 7px 7px 2px;
+  background: var(--cloth);
+  box-shadow:
+    0 40px 50px -30px rgba(20, 36, 28, .75),
+    0 8px 14px -8px rgba(20, 36, 28, .5);
 }
 
-.track.is-animating { transition: transform var(--open-time) var(--ease-book); }
+/* Fica acima da capa só depois que ela termina de abrir */
+.folhas { position: absolute; inset: 0; z-index: 2; }
+
+.cover { z-index: 1; }
+.is-closed .cover,
+.cover.is-moving { z-index: 5; }
 
 /* ---------- Páginas ---------- */
 
 .page {
-  position: relative;
-  flex: 0 0 var(--pw);
+  position: absolute;
+  top: 0;
   width: var(--pw);
   height: var(--ph);
   padding: calc(var(--pw) * .09);
   background-color: var(--paper);
-  box-shadow: 0 30px 40px -32px rgba(36, 48, 38, .55);
-  transition: opacity .8s ease calc(var(--open-time) * .55);
+  visibility: hidden;
 }
+.page.is-visible { visibility: visible; }
+.page--dir { left: 50%; }
+.page--esq { left: 0; }
 
-/* Dobras da sanfona: vinco escuro de um lado, luz do outro */
+/* Sombra da lombada e luz na borda de fora */
 .page::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to right, rgba(60, 50, 30, .10), transparent 7%, transparent 93%, rgba(255, 255, 255, .6));
+  background: linear-gradient(to right, rgba(60, 50, 30, .22), rgba(60, 50, 30, .06) 5%, transparent 13%, transparent 96%, rgba(60, 50, 30, .07));
 }
-.page:nth-child(odd)::before {
-  background: linear-gradient(to right, rgba(255, 255, 255, .5), transparent 6%, transparent 91%, rgba(60, 50, 30, .12));
+.page--esq::before { transform: scaleX(-1); }
+
+/* ---------- Folha virando ---------- */
+
+.folha {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 50%;
+  width: var(--pw);
+  height: var(--ph);
+  transform-style: preserve-3d;
+  pointer-events: none;
 }
 
-.is-closed .page:not(.page--title),
-.is-closed .page--title::after { opacity: 0; transition-delay: 0s; transition-duration: .3s; }
+.faixa {
+  position: absolute;
+  top: 0;
+  left: var(--faixa);
+  width: var(--faixa);
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.folha > .faixa { left: 0; }
 
-.page--endpaper { background: none; box-shadow: none; }
-.page--endpaper::before { display: none; }
+/* 1px a mais em cada faixa esconde as emendas */
+.face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--faixa) + 1px);
+  height: 100%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.face--verso { left: -1px; transform: rotateY(180deg); }
+
+.luz {
+  position: absolute;
+  inset: 0;
+}
+
+/* Sombra da folha sobre as páginas de baixo */
+.sombra {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  pointer-events: none;
+}
+.sombra--dir {
+  left: 50%;
+  opacity: var(--sombra-dir, 0);
+  background: linear-gradient(to right, rgba(36, 30, 16, .55), rgba(36, 30, 16, .12) 70%, transparent);
+}
+.sombra--esq {
+  left: 0;
+  opacity: var(--sombra-esq, 0);
+  background: linear-gradient(to left, rgba(36, 30, 16, .55), rgba(36, 30, 16, .12) 70%, transparent);
+}
 
 /* Folha de rosto */
 .page--title {
@@ -165,8 +243,6 @@ body {
     linear-gradient(to left, rgba(0, 0, 0, .35), rgba(255, 255, 255, .05) 3%, transparent 8%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 1px, transparent 1px 3px);
-  border-radius: 0 6px 6px 0;
-  box-shadow: 0 30px 40px -28px rgba(20, 36, 28, .7);
 }
 .page--back::before { display: none; }
 
@@ -182,11 +258,10 @@ body {
   transform-style: preserve-3d;
   transform: rotateY(0deg);
   transition: transform var(--open-time) var(--ease-book);
-  z-index: 5;
   cursor: pointer;
 }
 
-.cover.is-open { transform: rotateY(-180deg); cursor: default; }
+.cover.is-open { transform: rotateY(-180deg); cursor: inherit; }
 
 .cover__face {
   position: absolute;
@@ -283,14 +358,8 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  opacity: 0;
-  transform: translateY(-22px) rotate(calc(var(--r) + 4deg)) scale(1.04);
-  transition:
-    opacity .7s ease var(--d),
-    transform 1.1s cubic-bezier(.2, .85, .25, 1) var(--d);
+  transform: rotate(var(--r));
 }
-
-.photo.is-in { opacity: 1; transform: rotate(var(--r)); }
 
 .photo__frame {
   position: relative;
@@ -316,15 +385,11 @@ body {
   width: calc(var(--pw) * .065);
   height: calc(var(--pw) * .065);
   background: linear-gradient(135deg, var(--cloth-light), var(--cloth) 48%, transparent 50%);
-  filter: drop-shadow(0 1px .5px rgba(0, 0, 0, .3));
-  opacity: 0;
-  transition: opacity .35s ease calc(var(--d) + 650ms);
 }
 .corner--tl { top: -3px; left: -3px; }
 .corner--tr { top: -3px; right: -3px; transform: rotate(90deg); }
 .corner--br { bottom: -3px; right: -3px; transform: rotate(180deg); }
 .corner--bl { bottom: -3px; left: -3px; transform: rotate(270deg); }
-.photo.is-in .corner { opacity: 1; }
 
 .photo figcaption {
   flex: none;
@@ -335,7 +400,7 @@ body {
   color: var(--pencil);
   text-wrap: balance;
   clip-path: inset(-10% 100% -10% 0);
-  transition: clip-path 1.2s steps(18, end) calc(var(--d) + 700ms);
+  transition: clip-path 1.1s steps(18, end) calc(var(--d) + 100ms);
 }
 .photo.is-in figcaption { clip-path: inset(-10% 0 -10% 0); }
 
@@ -355,6 +420,40 @@ body {
 .page--two .photo { width: 82%; height: 100%; }
 .page--two .photo:nth-child(2) { justify-self: end; }
 .page--two .photo:nth-child(2) figcaption { text-align: right; }
+
+/* Duas fotos em pé, em diagonal, com a legenda no espaço ao lado */
+.page--par {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: calc(var(--pw) * .06);
+}
+.page--par .photo {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: calc(var(--pw) * .045);
+}
+.page--par .photo__frame {
+  flex: none;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+}
+.page--par .photo:nth-child(2) { flex-direction: row-reverse; align-items: flex-start; }
+.page--par .photo:nth-child(2) figcaption { text-align: right; }
+.page--par figcaption {
+  flex: 1;
+  min-width: 0;
+  padding: calc(var(--pw) * .02) 0;
+}
+
+/* Três fotos deitadas */
+.page--tres {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--pw) * .05);
+}
+.page--tres .photo { width: 68%; }
+.page--tres .photo:nth-child(2) { justify-self: end; }
+.page--tres .photo:nth-child(3) { justify-self: center; }
 
 .page--trio {
   display: grid;
@@ -390,6 +489,41 @@ body {
 }
 .note.is-in { opacity: 1; }
 
+/* Página de agradecimento: sempre visível, inclusive com a folha virando */
+.page--texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--pw) * .06);
+  padding: calc(var(--pw) * .13);
+}
+.texto__titulo,
+.texto__corpo,
+.texto__assinatura { margin: 0; }
+
+.texto__titulo {
+  font-family: "Gloock", serif;
+  font-weight: 400;
+  font-size: calc(var(--pw) * .088);
+  line-height: 1.1;
+  color: var(--cloth);
+  text-wrap: balance;
+}
+.texto__corpo {
+  font-family: "Reenie Beanie", cursive;
+  font-size: calc(var(--pw) * .082);
+  line-height: 1.12;
+  text-wrap: pretty;
+}
+.texto__assinatura {
+  align-self: flex-end;
+  font-family: "Reenie Beanie", cursive;
+  font-size: calc(var(--pw) * .082);
+  line-height: 1.1;
+  color: var(--cloth);
+  transform: rotate(-2deg);
+}
+
 /* ---------- Interface ---------- */
 
 .hud {
@@ -403,7 +537,44 @@ body {
   pointer-events: none;
   z-index: 10;
 }
-.hud > * { grid-area: 1 / 1; }
+.hud > * { grid-area: 1 / 1; align-self: center; }
+
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s ease, visibility 0s .6s;
+}
+html.is-ready .controles { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+
+.seta {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cloth);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color .2s, opacity .2s;
+}
+.seta svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.seta:hover:not(:disabled) { background: rgba(35, 66, 58, .1); }
+.seta:focus-visible { outline: 2px solid var(--cloth); outline-offset: -2px; }
+.seta:disabled { opacity: .3; cursor: default; }
 
 .btn {
   pointer-events: auto;
@@ -444,30 +615,26 @@ html:not(.is-closed) .btn--open { opacity: 0; visibility: hidden; transition: op
   font-weight: 500;
   color: #46574c;
   font-variant-numeric: tabular-nums;
-  opacity: 0;
-  transition: opacity .6s ease;
 }
-.hint { transform: translateY(-26px); }
+.pager { min-width: 15ch; text-align: center; }
+.hint { opacity: 0; transform: translateY(-30px); transition: opacity .6s ease; }
 
-html.is-ready .pager { opacity: 1; }
-html.is-ready:not(.has-scrolled) .hint { opacity: 1; }
+html.is-ready:not(.has-turned):not(.is-turning) .hint { opacity: 1; }
 
 @media (max-width: 640px) {
   .btn { font-size: 14px; }
-  .track { margin-top: -4vh; }
-  .hint { transform: translateY(-24px); }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
-  .track { margin-top: -6vh; }
+  .livro { margin-top: -10vh; }
+  .hud { bottom: 4px; }
   .hint { display: none; }
   .btn--open { padding: 11px 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --open-time: .01s; }
-  .photo, .photo.is-in { transform: rotate(var(--r)); }
-  .photo, .corner, .photo figcaption, .note, .page {
+  .photo figcaption, .note, .hint, .controles {
     transition-duration: .01s !important;
     transition-delay: 0s !important;
   }

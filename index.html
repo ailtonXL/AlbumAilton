@@ -5,19 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Álbum do Ailton</title>
   <meta name="theme-color" content="#d8dcd3">
-  <meta name="description" content="Um álbum de fotos para folhear de lado.">
+  <meta name="description" content="Um álbum de fotos para folhear página por página.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gloock&family=Reenie+Beanie&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="album" id="album">
-    <div class="stage">
-      <div class="track" id="track">
-        <!-- Fica por baixo da capa aberta -->
-        <section class="page page--endpaper" aria-hidden="true"></section>
+  <main class="stage">
+    <div class="livro" id="livro">
+      <div class="base" aria-hidden="true"></div>
 
+      <div class="folhas" id="folhas">
         <section class="page page--title" aria-label="Folha de rosto">
           <h1 class="title-hand">Álbum do<br>Ailton</h1>
           <p class="title-note">Para guardar os dias que valeram a pena.</p>
@@ -29,24 +28,36 @@
           <p class="foil foil--end">fim</p>
           <button class="btn btn--foil" id="closeBtn" type="button">Fechar o álbum</button>
         </section>
-
-        <div class="cover" id="cover" aria-hidden="true">
-          <div class="cover__face cover__front">
-            <div class="cover__frame">
-              <p class="foil foil--title">Ailton</p>
-              <p class="foil foil--sub">álbum de fotografias</p>
-            </div>
-          </div>
-          <div class="cover__face cover__back"></div>
-        </div>
       </div>
+
+      <div class="sombra sombra--esq" aria-hidden="true"></div>
+      <div class="sombra sombra--dir" aria-hidden="true"></div>
+
+      <div class="cover" id="cover" aria-hidden="true">
+        <div class="cover__face cover__front">
+          <div class="cover__frame">
+            <p class="foil foil--title">Ailton</p>
+            <p class="foil foil--sub">álbum de fotografias</p>
+          </div>
+        </div>
+        <div class="cover__face cover__back"></div>
+      </div>
+      <!-- A folha que está virando entra aqui pelo script.js -->
     </div>
   </main>
 
   <div class="hud">
     <button class="btn btn--open" id="openBtn" type="button">Abrir o álbum</button>
-    <p class="pager" id="pager" aria-live="polite"></p>
-    <p class="hint" id="hint">Role para folhear as páginas</p>
+    <nav class="controles" aria-label="Páginas do álbum">
+      <button class="seta" id="prevBtn" type="button" aria-label="Página anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <p class="pager" id="pager" aria-live="polite"></p>
+      <button class="seta" id="nextBtn" type="button" aria-label="Próxima página">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
+    <p class="hint" id="hint">Arraste a página ou use as setas</p>
   </div>
 
   <script src="script.js"></script>
