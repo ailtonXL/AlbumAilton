@@ -34,7 +34,7 @@ Para trocar, coloque um arquivo MP3, M4A ou WAV na pasta `musicas/` e edite a li
 { src: "musicas/nossa-musica.mp3", titulo: "Nossa música", artista: "Nome do artista" }
 ```
 
-Com mais de uma música, aparecem os botões de anterior e próxima. O "Tema do álbum" é um instrumental original, feito para este álbum.
+Com mais de uma música, aparecem os botões de anterior e próxima. O player toca um trecho de 4min29s de "Instrumental Acoustic Worship". O "Tema do álbum" (`musicas/tema-do-album.wav`), um instrumental original, está fora da lista, mas pode ser usado de novo. O GitHub não aceita arquivos com mais de 100 MB.
 
 ## Navegação
 

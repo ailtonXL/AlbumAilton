@@ -7,7 +7,7 @@
  */
 
 const MUSICAS = [
-  { src: "musicas/tema-do-album.wav", titulo: "Tema do álbum", artista: "Piano instrumental" },
+  { src: "musicas/instrumental-acoustic-worship.mp3", titulo: "Instrumental Acoustic Worship" },
 ];
 
 // Tudo fica dentro de uma função para não misturar nomes com o script.js
