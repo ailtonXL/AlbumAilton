@@ -70,7 +70,7 @@ const MUSICAS = [
   function abrirPainel(abrir) {
     painel.hidden = !abrir;
     painelBtn.setAttribute("aria-expanded", String(abrir));
-    painelBtn.setAttribute("aria-label", abrir ? "Fechar controles da música" : "Abrir controles da música");
+    painelBtn.setAttribute("aria-label", abrir ? "Fechar música e animações" : "Abrir música e animações");
   }
 
   audio.addEventListener("play", mostrarEstado);

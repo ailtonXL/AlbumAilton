@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gloock&family=Reenie+Beanie&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <main class="stage">
@@ -51,13 +51,13 @@
     Voltar à capa
   </button>
 
-  <section class="player" id="player" aria-label="Música do álbum">
+  <section class="player" id="player" aria-label="Música e animações">
     <div class="player__barra">
       <button class="player__btn" id="tocarBtn" type="button" aria-label="Tocar música">
         <svg class="icone-tocar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
         <svg class="icone-pausar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z"/></svg>
       </button>
-      <button class="player__btn" id="painelBtn" type="button" aria-label="Abrir controles da música" aria-expanded="false" aria-controls="playerPainel">
+      <button class="player__btn" id="painelBtn" type="button" aria-label="Abrir música e animações" aria-expanded="false" aria-controls="playerPainel">
         <svg class="icone-linha" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
       </button>
     </div>
@@ -87,6 +87,11 @@
         <input class="player__faixa" id="musicaVolume" type="range" min="0" max="1" step="0.05" value="0.6">
       </label>
 
+      <label class="player__opcao">
+        <span>Animações do álbum</span>
+        <input id="animacoes" type="checkbox" checked>
+      </label>
+
       <p class="player__aviso" id="musicaAviso" role="status" hidden></p>
     </div>
 
@@ -107,7 +112,7 @@
     <p class="hint" id="hint">Arraste a página ou use as setas</p>
   </div>
 
-  <script src="script.js"></script>
-  <script src="player.js"></script>
+  <script src="script.js?v=6"></script>
+  <script src="player.js?v=6"></script>
 </body>
 </html>

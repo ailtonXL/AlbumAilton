@@ -13,7 +13,7 @@
  *   "note" -> um recado escrito à mão + 1 foto
  *   "texto" -> página só de texto (titulo, texto e assinatura opcional)
  *
- * Em telas largas, as páginas formam pares: a 1ª da lista fica à esquerda,
+ * As páginas formam pares: a 1ª da lista fica à esquerda,
  * a 2ª à direita, e assim por diante. Os textos estão sempre à esquerda,
  * no verso de uma folha e de frente para as fotos.
  *
@@ -179,15 +179,48 @@ const prevBtn = $("prevBtn");
 const nextBtn = $("nextBtn");
 const pager = $("pager");
 const hint = $("hint");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const animCheck = $("animacoes");
+const toque = window.matchMedia("(pointer: coarse)").matches;
 
-hint.textContent = window.matchMedia("(pointer: coarse)").matches
-  ? "Deslize para virar a página"
-  : "Arraste a página ou use as setas";
+hint.textContent = !toque
+  ? "Arraste a página ou use as setas"
+  : window.matchMedia("(orientation: portrait)").matches
+    ? "Deslize para virar. Deite o celular para ampliar."
+    : "Deslize para virar a página";
+
+/*
+ * As animações vêm ligadas, mesmo se o aparelho pedir menos movimento
+ * (alguns fazem isso para economizar bateria). Quem preferir pode
+ * desligá-las no painel da música, e a escolha fica salva no aparelho.
+ */
+let animar = true;
+try {
+  animar = localStorage.getItem("album-animacoes") !== "desligadas";
+} catch {
+  // Sem acesso ao armazenamento (ex.: navegação privada): segue ligado
+}
+
+function aplicarAnimacoes() {
+  animCheck.checked = animar;
+  root.classList.toggle("sem-animacao", !animar);
+}
+aplicarAnimacoes();
+
+animCheck.addEventListener("change", () => {
+  animar = animCheck.checked;
+  aplicarAnimacoes();
+  try {
+    localStorage.setItem("album-animacoes", animar ? "ligadas" : "desligadas");
+  } catch {
+    // Vale só até fechar a página
+  }
+});
 
 const TEMPO_VIRADA = 1150; // duração da virada, em ms
-const FAIXAS = 12; // quantas faixas formam a curva do papel (igual ao --faixas do CSS)
+const FAIXAS = toque ? 8 : 12; // faixas que formam a curva do papel (menos no celular, para ficar leve)
 const CURVA = 0.34; // quanto a ponta da folha se adianta em relação à lombada
+
+root.style.setProperty("--faixas", FAIXAS);
 
 /* ---------- Montagem das páginas ---------- */
 
@@ -268,23 +301,24 @@ if (folhas.children.length % 2 === 0) folhas.insertBefore(paginaEmBranco(), cont
 
 const paginas = [...folhas.children];
 const faces = [null, ...paginas]; // null = verso da capa
-const branca = paginaEmBranco();
+
+// Na lista, as páginas ímpares ficam à direita e as pares, à esquerda
+paginas.forEach((pg, i) => pg.classList.add(i % 2 ? "page--esq" : "page--dir"));
 
 /* ---------- Estado ---------- */
 
 let aberto = false;
 let ocupado = false; // capa abrindo ou fechando
-let estreito = false; // celular: uma página por vez
-let vista = 0; // página (celular) ou página dupla (telas largas)
+let vista = 0; // página dupla aberta
 let virada = null; // folha que está virando agora
 let quadro = 0; // requestAnimationFrame em andamento
 let fila = 0; // viradas pedidas durante outra virada
 let gesto = null; // dedo ou mouse arrastando a página
 let fecharDepois = false; // pediu a capa no meio de uma virada
 
-const total = () => (estreito ? paginas.length : faces.length / 2);
-const ladoEsq = (v) => (estreito ? null : faces[v * 2]);
-const ladoDir = (v) => (estreito ? paginas[v] : faces[v * 2 + 1]);
+const total = () => faces.length / 2;
+const ladoEsq = (v) => faces[v * 2];
+const ladoDir = (v) => faces[v * 2 + 1];
 
 function carregar(v) {
   for (let i = v - 2; i <= v + 2; i++) {
@@ -293,6 +327,7 @@ function carregar(v) {
       pg?.querySelectorAll("img[data-src]").forEach((img) => {
         img.src = img.dataset.src;
         img.removeAttribute("data-src");
+        img.decode().catch(() => {}); // deixa a foto pronta antes de a folha virar
       });
     }
   }
@@ -321,29 +356,6 @@ function atualizar() {
       pg?.querySelectorAll(".photo, .note").forEach((el) => el.classList.add("is-in"));
     }
   }
-}
-
-let pronto = false;
-
-function ajustar() {
-  const novo = window.innerWidth < paginas[0].offsetWidth * 2 + 48;
-  if (pronto && novo === estreito) return;
-
-  if (pronto) {
-    cancelarVirada();
-    // Mantém a mesma página ao girar o celular ou redimensionar a janela
-    vista = novo ? Math.max(0, vista * 2 - 1) : Math.floor((vista + 1) / 2);
-  }
-  pronto = true;
-  estreito = novo;
-  root.classList.toggle("is-narrow", estreito);
-  paginas.forEach((pg, i) => {
-    const esquerda = !estreito && i % 2 === 1;
-    pg.classList.toggle("page--esq", esquerda);
-    pg.classList.toggle("page--dir", !esquerda);
-  });
-  branca.classList.add("page--esq");
-  atualizar();
 }
 
 /* ---------- Folha que vira ---------- */
@@ -396,7 +408,7 @@ function iniciarVirada(destino) {
   const avanca = destino > vista;
   carregar(destino);
 
-  const { folha, faixas } = criarFolha(ladoDir(a), ladoEsq(b) || branca);
+  const { folha, faixas } = criarFolha(ladoDir(a), ladoEsq(b));
   virada = { origem: vista, destino, avanca, folha, faixas, t: avanca ? 0 : 1 };
   desenhar(virada.t);
   livro.append(folha);
@@ -438,12 +450,17 @@ function soltarVirada(concluir, duracao = TEMPO_VIRADA, curva = suave) {
   const inicio = v.t;
   const fim = concluir === v.avanca ? 1 : 0;
   const tempo = Math.max(220, duracao * Math.abs(fim - inicio));
-  let t0 = null;
+  let decorrido = 0;
+  let ultimo = null;
   v.chegada = concluir ? v.destino : v.origem;
 
   const passo = (agora) => {
-    if (t0 === null) t0 = agora;
-    const k = limitar((agora - t0) / tempo, 0, 1);
+    // Se o celular travar por um instante, a virada continua de onde parou
+    // em vez de pular para o fim. Só uma pausa longa conta por inteiro.
+    const passou = ultimo === null ? 0 : agora - ultimo;
+    decorrido += passou > 1000 ? passou : Math.min(passou, 64);
+    ultimo = agora;
+    const k = limitar(decorrido / tempo, 0, 1);
     desenhar(inicio + (fim - inicio) * curva(k));
     if (k < 1) {
       quadro = requestAnimationFrame(passo);
@@ -479,16 +496,8 @@ function terminarVirada() {
   v.aoTerminar?.();
 }
 
-// Interrompe sem animar (ex.: a tela mudou de tamanho no meio da virada)
-function cancelarVirada() {
-  fila = 0;
-  gesto = null;
-  fecharDepois = false;
-  if (virada) terminarVirada();
-}
-
 function irPara(destino, aoTerminar) {
-  if (reduceMotion.matches) {
+  if (!animar) {
     vista = limitar(destino, 0, total() - 1);
     atualizar();
     aoTerminar?.();
@@ -521,7 +530,7 @@ function virar(dir) {
 
 /* ---------- Capa ---------- */
 
-const duracaoCapa = () => (reduceMotion.matches ? 30 : 1750);
+const duracaoCapa = () => (!animar ? 30 : 1750);
 
 function abrir() {
   if (aberto || ocupado) return;
@@ -568,12 +577,12 @@ closeBtn.addEventListener("click", fechar);
 capaBtn.addEventListener("click", fechar);
 prevBtn.addEventListener("click", () => virar(-1));
 nextBtn.addEventListener("click", () => virar(1));
-window.addEventListener("resize", ajustar);
 
 /* ---------- Arrastar ou tocar na página ---------- */
 
 livro.addEventListener("pointerdown", (e) => {
   if (!aberto || ocupado || virada || gesto || e.button !== 0 || !e.isPrimary) return;
+  if (root.classList.contains("is-zoomed")) return; // com zoom, o dedo move a tela
   if (e.target.closest("button")) return;
   gesto = { id: e.pointerId, x: e.clientX, y: e.clientY, ultimoX: e.clientX, ultimoT: e.timeStamp, vel: 0 };
   livro.setPointerCapture(e.pointerId);
@@ -586,7 +595,7 @@ livro.addEventListener("pointermove", (e) => {
   if (!gesto.arrastando) {
     if (gesto.moveu || Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - gesto.y)) return;
     gesto.moveu = true;
-    if (reduceMotion.matches || !iniciarVirada(vista + (dx < 0 ? 1 : -1))) return;
+    if (!animar || !iniciarVirada(vista + (dx < 0 ? 1 : -1))) return;
     gesto.arrastando = true;
   }
 
@@ -595,7 +604,7 @@ livro.addEventListener("pointermove", (e) => {
   gesto.ultimoX = e.clientX;
   gesto.ultimoT = e.timeStamp;
 
-  const curso = paginas[0].offsetWidth * (estreito ? 1 : 1.7);
+  const curso = paginas[0].offsetWidth * 1.7;
   const andou = limitar((virada.avanca ? -dx : dx) / curso, 0, 1);
   desenhar(virada.avanca ? andou : 1 - andou);
 });
@@ -616,18 +625,23 @@ function terminarGesto(e) {
   }
   if (e.type !== "pointerup") return;
   if (g.moveu) {
-    if (reduceMotion.matches) virar(dx < 0 ? 1 : -1);
+    if (!animar) virar(dx < 0 ? 1 : -1);
     else if (vista === 0 && dx > 60) fechar(); // puxou a primeira página para a direita
     return;
   }
   if (Math.hypot(dx, e.clientY - g.y) > 8) return;
 
   // Toque simples: a parte esquerda volta, a direita avança
-  const divisa = window.innerWidth * (estreito ? 0.33 : 0.5);
-  virar(e.clientX < divisa ? -1 : 1);
+  const r = livro.getBoundingClientRect();
+  virar(e.clientX < r.left + r.width / 2 ? -1 : 1);
 }
 livro.addEventListener("pointerup", terminarGesto);
 livro.addEventListener("pointercancel", terminarGesto);
+
+// Com a tela ampliada (dois dedos), arrastar move a tela em vez de virar a página
+window.visualViewport?.addEventListener("resize", () => {
+  root.classList.toggle("is-zoomed", window.visualViewport.scale > 1.05);
+});
 
 /* ---------- Roda do mouse, trackpad e teclado ---------- */
 
@@ -670,4 +684,4 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-ajustar();
+atualizar();
