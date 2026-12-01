@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marina Costa Imóveis</title>
+<meta name="description" content="Corretora de imóveis em Recife. Compra, venda e aluguel com acompanhamento da visita até a entrega das chaves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cal:#EEF0EA;
+  --papel:#FAFBF8;
+  --petroleo:#17393A;
+  --petroleo-2:#24504F;
+  --ipe:#E2B13C;
+  --concreto:#6E766F;
+  --linha:#C9CFC6;
+  --texto:#1C2524;
+  --display:"Bricolage Grotesque", system-ui, sans-serif;
+  --corpo:"Public Sans", system-ui, sans-serif;
+  --gutter:clamp(16px,4vw,56px);
+  --max:1200px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cal);color:var(--texto);font:400 1.0625rem/1.6 var(--corpo);-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ipe);outline-offset:3px;border-radius:2px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+h1,h2,h3{font-family:var(--display);font-variation-settings:"wdth" 82;letter-spacing:-.02em;line-height:1.02;margin:0;color:var(--petroleo)}
+h2{font-size:clamp(2rem,4.4vw,3.25rem);font-weight:700}
+p{margin:0}
+
+/* ---------- topo ---------- */
+.topo{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0}
+.marca{font-family:var(--display);font-weight:700;font-size:1.25rem;text-decoration:none;color:var(--petroleo);line-height:1.1}
+.marca small{display:block;font:400 .8125rem/1.3 var(--corpo);color:var(--concreto)}
+.nav{display:flex;gap:28px;align-items:center}
+.nav a{text-decoration:none;font-weight:500;font-size:.9375rem}
+.nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:600 .9375rem/1 var(--corpo);padding:14px 20px;border-radius:999px;background:var(--petroleo);color:var(--papel);text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--petroleo-2)}
+.btn--ipe{background:var(--ipe);color:var(--petroleo)}
+.btn--ipe:hover{background:#ECC25A}
+@media (max-width:760px){.nav a:not(.btn){display:none}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,72px);align-items:center;padding:clamp(24px,5vw,64px) 0 clamp(56px,8vw,112px)}
+.hero h1{font-size:clamp(2.6rem,6.4vw,5.4rem);font-weight:800;font-variation-settings:"wdth" 76}
+.hero .lead{margin-top:24px;max-width:34ch;font-size:1.1875rem;color:#3B4644}
+.hero .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn--linha{background:transparent;color:var(--petroleo);box-shadow:inset 0 0 0 1.5px var(--petroleo)}
+.btn--linha:hover{background:var(--petroleo);color:var(--papel)}
+
+.planta{background:var(--papel);border:1px solid var(--linha);border-radius:6px;padding:clamp(12px,2vw,24px);position:relative}
+.planta svg{width:100%;height:auto;overflow:visible}
+.planta .parede{fill:none;stroke:var(--petroleo);stroke-width:6;stroke-linejoin:miter}
+.planta .div{fill:none;stroke:var(--petroleo);stroke-width:3}
+.planta .porta{fill:none;stroke:var(--concreto);stroke-width:1.2;stroke-dasharray:3 3}
+.planta .comodo{fill:transparent;cursor:pointer;transition:fill .2s}
+.planta .comodo:hover{fill:rgba(226,177,60,.18)}
+.planta .comodo[aria-pressed="true"]{fill:rgba(226,177,60,.42)}
+.planta .comodo:focus-visible{outline:none;fill:rgba(226,177,60,.3);stroke:var(--ipe);stroke-width:3}
+.planta .rot{font:600 15px var(--display);fill:var(--petroleo);pointer-events:none}
+.planta .m2{font:400 12px var(--corpo);fill:var(--concreto);pointer-events:none}
+.planta .cota{stroke:var(--concreto);stroke-width:1;fill:none}
+.planta .cota-t{font:400 11px var(--corpo);fill:var(--concreto)}
+.nota{margin-top:16px;min-height:5.2em;border-top:1px solid var(--linha);padding-top:14px}
+.nota strong{font-family:var(--display);font-size:1.125rem;color:var(--petroleo);display:block}
+.nota p{color:#3B4644;font-size:.9875rem;max-width:56ch}
+.dica{color:var(--concreto);font-size:.875rem}
+
+/* animação de abertura: só a planta se desenha */
+@media (prefers-reduced-motion:no-preference){
+  .desenha{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:traco 1.6s cubic-bezier(.6,.1,.2,1) forwards;animation-delay:var(--d,0s)}
+  .surge{opacity:0;animation:surge .5s ease forwards;animation-delay:var(--d,1.4s)}
+}
+@keyframes traco{to{stroke-dashoffset:0}}
+@keyframes surge{to{opacity:1}}
+
+@media (max-width:900px){.hero{grid-template-columns:1fr}.hero .lead{max-width:44ch}}
+
+/* ---------- imóveis ---------- */
+.secao{padding:clamp(64px,9vw,120px) 0}
+.secao--papel{background:var(--papel);border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.cab p{max-width:46ch;color:#3B4644;margin-top:12px}
+.filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.alterna{display:inline-flex;background:var(--cal);border:1px solid var(--linha);border-radius:999px;padding:4px}
+.alterna button{border:0;background:transparent;font:600 .9375rem/1 var(--corpo);padding:10px 18px;border-radius:999px;cursor:pointer;color:var(--petroleo)}
+.alterna button[aria-pressed="true"]{background:var(--petroleo);color:var(--papel)}
+select,input,textarea{font:inherit;color:var(--texto);background:var(--papel);border:1.5px solid var(--linha);border-radius:6px;padding:11px 14px;width:100%}
+select:focus,input:focus,textarea:focus{border-color:var(--petroleo);outline:none;box-shadow:0 0 0 3px rgba(226,177,60,.45)}
+.filtros select{width:auto;border-radius:999px;padding:10px 16px;background:var(--cal)}
+
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:32px 28px}
+.ficha{display:flex;flex-direction:column}
+.ficha .mini{background:var(--cal);border-radius:4px;padding:18px;aspect-ratio:4/3;display:grid;place-items:center}
+.ficha .mini svg{width:100%;height:100%}
+.ficha .mini rect{fill:none;stroke:var(--petroleo);stroke-width:1.4}
+.ficha .mini .ext{stroke-width:3.5}
+.ficha .mini text{font:500 9px var(--corpo);fill:var(--concreto)}
+.ficha h3{font-size:1.375rem;font-weight:700;margin-top:16px}
+.ficha .bairro{color:var(--concreto);font-size:.9375rem}
+.ficha .preco{font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--petroleo);margin-top:10px;font-variant-numeric:tabular-nums}
+.ficha .preco small{font:400 .875rem var(--corpo);color:var(--concreto)}
+.ficha dl{display:flex;gap:18px;margin:10px 0 16px;padding:10px 0;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);font-size:.9375rem}
+.ficha dl div{display:flex;gap:5px}
+.ficha dt{color:var(--concreto)}
+.ficha dd{margin:0;font-weight:600}
+.ficha a{margin-top:auto;font-weight:600;color:var(--petroleo);text-underline-offset:4px}
+.vazio{grid-column:1/-1;padding:40px;text-align:center;border:1.5px dashed var(--linha);border-radius:6px;color:#3B4644}
+
+/* ---------- etapas ---------- */
+.etapas{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:48px;counter-reset:e;list-style:none;padding:0}
+.etapas li{padding:28px 28px 8px 0;border-top:3px solid var(--petroleo);position:relative}
+.etapas li+li{padding-left:28px;border-left:1px solid var(--linha)}
+.etapas .n{font-family:var(--display);font-weight:800;font-size:3rem;line-height:1;color:var(--ipe);font-variation-settings:"wdth" 75}
+.etapas h3{font-size:1.375rem;margin:14px 0 8px}
+.etapas p{color:#3B4644;font-size:.9875rem}
+@media (max-width:900px){
+  .etapas{grid-template-columns:1fr 1fr}
+  .etapas li:nth-child(3){padding-left:0;border-left:0}
+}
+@media (max-width:560px){
+  .etapas{grid-template-columns:1fr}
+  .etapas li,.etapas li+li{padding:24px 0 8px;border-left:0}
+}
+
+/* ---------- simulador ---------- */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:start}
+.sim form{display:grid;gap:18px}
+.campo label{display:flex;justify-content:space-between;font-weight:600;font-size:.9375rem;margin-bottom:6px;color:var(--petroleo)}
+.campo label output{font-weight:500;color:var(--concreto);font-variant-numeric:tabular-nums}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--petroleo);height:28px}
+.resultado{background:var(--petroleo);color:var(--papel);border-radius:6px;padding:clamp(24px,4vw,40px)}
+.resultado .rot{font-size:.9375rem;opacity:.8}
+.resultado .valor{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,6vw,4rem);line-height:1;color:var(--ipe);margin:8px 0 24px;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 78}
+.resultado dl{display:grid;grid-template-columns:1fr auto;gap:10px 16px;margin:0;padding-top:20px;border-top:1px solid rgba(250,251,248,.2);font-size:.9375rem}
+.resultado dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.resultado .obs{margin-top:20px;font-size:.8125rem;opacity:.75}
+@media (max-width:860px){.sim{grid-template-columns:1fr}}
+
+/* ---------- sobre + contato ---------- */
+.sobre{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px)}
+.sobre .texto p+p{margin-top:16px}
+.sobre .texto{max-width:52ch;color:#2F3A38}
+.creci{margin-top:24px;font-size:.9375rem;color:var(--concreto)}
+.contato form{display:grid;gap:16px;background:var(--papel);border:1px solid var(--linha);border-radius:6px;padding:clamp(20px,3vw,32px)}
+.contato .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contato label{display:block;font-weight:600;font-size:.9375rem;margin-bottom:6px;color:var(--petroleo)}
+.contato .erro{color:#A33A23;font-size:.875rem;margin-top:4px;display:none}
+.contato .invalido input{border-color:#A33A23}
+.contato .invalido .erro{display:block}
+.contato .btn{justify-self:start}
+@media (max-width:860px){.sobre{grid-template-columns:1fr}}
+@media (max-width:520px){.contato .duas{grid-template-columns:1fr}}
+
+.rodape{padding:32px 0 48px;color:var(--concreto);font-size:.875rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="topo">
+    <a class="marca" href="#">Marina Costa<small>Corretora de imóveis em Recife</small></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#imoveis">Imóveis</a>
+      <a href="#como-trabalho">Como trabalho</a>
+      <a href="#simulador">Simular parcela</a>
+      <a class="btn" href="#contato">Falar comigo</a>
+    </nav>
+  </header>
+
+  <section class="hero" aria-labelledby="titulo">
+    <div>
+      <h1 id="titulo">Antes de você se apaixonar pela sala, eu já olhei o resto da planta.</h1>
+      <p class="lead">Ajudo famílias a comprar e alugar em Recife com visita acompanhada, análise de documentos e negociação até a entrega das chaves.</p>
+      <div class="acoes">
+        <a class="btn btn--ipe" href="#imoveis">Ver imóveis disponíveis</a>
+        <a class="btn btn--linha" href="#contato">Agendar uma visita</a>
+      </div>
+    </div>
+
+    <figure class="planta" style="margin:0">
+      <svg viewBox="0 0 600 440" role="group" aria-label="Planta de um apartamento de 2 quartos. Toque em um cômodo para ver o que eu verifico nele.">
+        <!-- cotas -->
+        <g class="surge" style="--d:1.5s">
+          <path class="cota" d="M20 8 H580 M20 4 V12 M580 4 V12"/>
+          <text class="cota-t" x="300" y="2" text-anchor="middle">11,20 m</text>
+        </g>
+        <!-- paredes -->
+        <rect class="parede desenha" x="20" y="20" width="560" height="400" style="--len:1920"/>
+        <path class="div desenha" style="--len:1300;--d:.35s" d="M320 20 V230 M320 150 H580 M430 150 V260 M20 260 H200 M240 260 H430 M260 260 V420 M430 260 V420 M320 230 V260"/>
+        <!-- portas -->
+        <g class="surge" style="--d:1.6s">
+          <path class="porta" d="M200 260 A40 40 0 0 1 240 300"/>
+          <path class="porta" d="M430 190 A36 36 0 0 0 394 226"/>
+          <path class="porta" d="M480 420 A50 50 0 0 1 530 370"/>
+        </g>
+        <!-- cômodos clicáveis -->
+        <g class="surge" style="--d:1.7s">
+          <rect class="comodo" data-k="sala" x="23" y="23" width="294" height="234" tabindex="0" role="button" aria-pressed="false" aria-label="Sala"/>
+          <rect class="comodo" data-k="cozinha" x="323" y="23" width="254" height="124" tabindex="0" role="button" aria-pressed="false" aria-label="Cozinha"/>
+          <rect class="comodo" data-k="banho" x="323" y="153" width="104" height="104" tabindex="0" role="button" aria-pressed="false" aria-label="Banheiro"/>
+          <rect class="comodo" data-k="circ" x="433" y="153" width="144" height="104" tabindex="0" role="button" aria-pressed="false" aria-label="Circulação"/>
+          <rect class="comodo" data-k="suite" x="23" y="263" width="234" height="154" tabindex="0" role="button" aria-pressed="false" aria-label="Suíte"/>
+          <rect class="comodo" data-k="quarto" x="263" y="263" width="164" height="154" tabindex="0" role="button" aria-pressed="false" aria-label="Quarto"/>
+          <rect class="comodo" data-k="varanda" x="433" y="263" width="144" height="154" tabindex="0" role="button" aria-pressed="false" aria-label="Varanda"/>
+
+          <text class="rot" x="170" y="136" text-anchor="middle">Sala</text><text class="m2" x="170" y="154" text-anchor="middle">22 m²</text>
+          <text class="rot" x="450" y="80" text-anchor="middle">Cozinha</text><text class="m2" x="450" y="98" text-anchor="middle">9 m²</text>
+          <text class="rot" x="375" y="200" text-anchor="middle">Banho</text><text class="m2" x="375" y="218" text-anchor="middle">4 m²</text>
+          <text class="rot" x="505" y="200" text-anchor="middle">Circulação</text>
+          <text class="rot" x="140" y="336" text-anchor="middle">Suíte</text><text class="m2" x="140" y="354" text-anchor="middle">14 m²</text>
+          <text class="rot" x="345" y="336" text-anchor="middle">Quarto</text><text class="m2" x="345" y="354" text-anchor="middle">10 m²</text>
+          <text class="rot" x="505" y="336" text-anchor="middle">Varanda</text><text class="m2" x="505" y="354" text-anchor="middle">7 m²</text>
+        </g>
+      </svg>
+      <figcaption class="nota" aria-live="polite" id="nota">
+        <strong>O que eu verifico em cada cômodo</strong>
+        <p class="dica">Toque em um cômodo da planta.</p>
+      </figcaption>
+    </figure>
+  </section>
+</div>
+
+<section class="secao secao--papel" id="imoveis" aria-labelledby="t-imoveis">
+  <div class="wrap">
+    <div class="cab">
+      <div>
+        <h2 id="t-imoveis">Imóveis que estou atendendo</h2>
+        <p>Todos visitados por mim. As plantas são esquemáticas, para comparar a distribuição dos cômodos.</p>
+      </div>
+      <div class="filtros">
+        <div class="alterna" role="group" aria-label="Tipo de negócio">
+          <button type="button" data-tipo="venda" aria-pressed="true">Comprar</button>
+          <button type="button" data-tipo="aluguel" aria-pressed="false">Alugar</button>
+        </div>
+        <label class="sr" for="f-bairro" style="position:absolute;left:-9999px">Bairro</label>
+        <select id="f-bairro">
+          <option value="">Todos os bairros</option>
+        </select>
+        <label for="f-quartos" style="position:absolute;left:-9999px">Quartos</label>
+        <select id="f-quartos">
+          <option value="0">Qualquer nº de quartos</option>
+          <option value="1">1 quarto ou mais</option>
+          <option value="2">2 quartos ou mais</option>
+          <option value="3">3 quartos ou mais</option>
+        </select>
+      </div>
+    </div>
+    <div class="grade" id="grade"></div>
+  </div>
+</section>
+
+<section class="secao" id="como-trabalho" aria-labelledby="t-como">
+  <div class="wrap">
+    <h2 id="t-como">Da primeira visita às chaves</h2>
+    <ol class="etapas">
+      <li><span class="n">1</span><h3>Conversa</h3><p>Entendo orçamento, bairros e rotina da família. Filtro os imóveis antes de marcar qualquer visita.</p></li>
+      <li><span class="n">2</span><h3>Visita</h3><p>Vou junto e aponto infiltração, ventilação, barulho da rua e custo de condomínio.</p></li>
+      <li><span class="n">3</span><h3>Proposta</h3><p>Faço a proposta por escrito, negocio preço e prazos e confiro a matrícula e as certidões do imóvel.</p></li>
+      <li><span class="n">4</span><h3>Contrato e chaves</h3><p>Acompanho financiamento, cartório e vistoria até você receber as chaves.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="secao secao--papel" id="simulador" aria-labelledby="t-sim">
+  <div class="wrap sim">
+    <div>
+      <h2 id="t-sim">Quanto fica a parcela?</h2>
+      <p style="margin:12px 0 32px;max-width:44ch;color:#3B4644">Uma estimativa pela tabela Price para você saber onde está pisando antes de falar com o banco.</p>
+      <form id="form-sim" onsubmit="return false">
+        <div class="campo"><label for="s-valor">Valor do imóvel <output id="o-valor"></output></label><input type="range" id="s-valor" min="150000" max="2000000" step="10000" value="520000"></div>
+        <div class="campo"><label for="s-entrada">Entrada <output id="o-entrada"></output></label><input type="range" id="s-entrada" min="10" max="80" step="1" value="20"></div>
+        <div class="campo"><label for="s-prazo">Prazo <output id="o-prazo"></output></label><input type="range" id="s-prazo" min="60" max="420" step="12" value="360"></div>
+        <div class="campo"><label for="s-juros">Juros ao ano <output id="o-juros"></output></label><input type="range" id="s-juros" min="7" max="14" step="0.1" value="10.5"></div>
+      </form>
+    </div>
+    <div class="resultado" aria-live="polite">
+      <p class="rot">Parcela mensal estimada</p>
+      <p class="valor" id="r-parcela">—</p>
+      <dl>
+        <dt>Valor financiado</dt><dd id="r-fin">—</dd>
+        <dt>Entrada</dt><dd id="r-ent">—</dd>
+        <dt>Renda familiar sugerida</dt><dd id="r-renda">—</dd>
+        <dt>Total pago ao banco</dt><dd id="r-total">—</dd>
+      </dl>
+      <p class="obs">Não inclui seguros, taxas administrativas nem ITBI. A renda sugerida considera parcela de até 30% da renda.</p>
+    </div>
+  </div>
+</section>
+
+<section class="secao" id="contato" aria-labelledby="t-contato">
+  <div class="wrap sobre">
+    <div class="texto">
+      <h2 id="t-contato" style="margin-bottom:24px">Vamos conversar</h2>
+      <p>Trabalho com imóveis residenciais em Boa Viagem, Casa Forte, Graças, Espinheiro e arredores. Também atendo quem vem de outra cidade e precisa resolver tudo em poucas visitas.</p>
+      <p>Me conte o que você procura. A mensagem abre direto no meu WhatsApp e respondo no mesmo dia.</p>
+      <p class="creci">CRECI-PE 00000-F (exemplo)<br>Atendimento de segunda a sábado</p>
+    </div>
+    <div class="contato">
+      <form id="form-contato" novalidate>
+        <div class="duas">
+          <div id="c-nome-w"><label for="c-nome">Seu nome</label><input id="c-nome" autocomplete="name" required><p class="erro">Escreva seu nome para eu saber com quem falo.</p></div>
+          <div><label for="c-interesse">Você quer</label>
+            <select id="c-interesse"><option>Comprar</option><option>Alugar</option><option>Vender meu imóvel</option></select></div>
+        </div>
+        <div><label for="c-bairro">Bairros de interesse</label><input id="c-bairro" placeholder="Ex.: Graças ou Espinheiro"></div>
+        <div><label for="c-msg">O que é importante para você</label><textarea id="c-msg" rows="4" placeholder="Ex.: 3 quartos, perto de escola, até R$ 700 mil"></textarea></div>
+        <button class="btn" type="submit">Enviar pelo WhatsApp</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer class="rodape">
+    <span>Marina Costa · Corretora de imóveis</span>
+    <span>Recife, PE</span>
+  </footer>
+</div>
+
+<script>
+const WHATSAPP = "5581900000000"; // troque pelo número real
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+
+/* ---- planta interativa ---- */
+const notas = {
+  sala:["Sala · 22 m²","Abro todas as janelas e vejo de que lado bate o sol da tarde. Em Recife, sala virada para o poente esquenta muito."],
+  cozinha:["Cozinha · 9 m²","Confiro pressão da água, ponto de gás e se a geladeira e o fogão cabem sem bloquear a passagem."],
+  banho:["Banheiro · 4 m²","Olho rejunte, teto e o pé das paredes. É onde a infiltração do vizinho de cima aparece primeiro."],
+  circ:["Circulação","Meço a largura do corredor. Abaixo de 90 cm o colchão e o guarda-roupa não passam."],
+  suite:["Suíte · 14 m²","Vejo se a cama de casal cabe com o guarda-roupa aberto e onde fica a tomada do ar-condicionado."],
+  quarto:["Quarto · 10 m²","Pergunto sobre barulho da rua à noite e confiro se a janela fecha bem quando chove."],
+  varanda:["Varanda · 7 m²","Checo o caimento do piso, a altura do guarda-corpo e se o condomínio permite fechar com vidro."]
+};
+const nota = document.getElementById("nota");
+document.querySelectorAll(".comodo").forEach(r=>{
+  const ativar=()=>{
+    document.querySelectorAll(".comodo").forEach(o=>o.setAttribute("aria-pressed","false"));
+    r.setAttribute("aria-pressed","true");
+    const [t,p]=notas[r.dataset.k];
+    nota.innerHTML=`<strong>${t}</strong><p>${p}</p>`;
+  };
+  r.addEventListener("click",ativar);
+  r.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ativar();}});
+});
+
+/* ---- imóveis ---- */
+const imoveis = [
+  {t:"Apartamento com varanda",b:"Boa Viagem",tipo:"venda",p:640000,a:78,q:3,v:2,s:3},
+  {t:"Apartamento perto do parque",b:"Graças",tipo:"venda",p:495000,a:64,q:2,v:1,s:7},
+  {t:"Casa com quintal",b:"Casa Forte",tipo:"venda",p:1180000,a:180,q:4,v:3,s:11},
+  {t:"Studio mobiliado",b:"Espinheiro",tipo:"aluguel",p:2300,a:34,q:1,v:1,s:5},
+  {t:"Apartamento térreo com área privativa",b:"Graças",tipo:"aluguel",p:3600,a:72,q:2,v:1,s:13},
+  {t:"Cobertura duplex",b:"Boa Viagem",tipo:"venda",p:1490000,a:160,q:3,v:3,s:17},
+  {t:"Apartamento de 3 quartos",b:"Espinheiro",tipo:"aluguel",p:4800,a:96,q:3,v:2,s:19},
+  {t:"Apartamento compacto",b:"Casa Forte",tipo:"venda",p:389000,a:48,q:1,v:1,s:23}
+];
+
+function rnd(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280;};}
+function miniPlanta(im){
+  // particiona o retângulo em cômodos de forma determinística
+  const r=rnd(im.s), W=200, H=150;
+  let salas=[[0,0,W,H]], cortes=Math.min(3+im.q,7);
+  while(salas.length<cortes){
+    salas.sort((a,b)=>b[2]*b[3]-a[2]*a[3]);
+    const [x,y,w,h]=salas.shift(), f=.35+r()*.3;
+    if(w>h){const w1=Math.round(w*f);salas.push([x,y,w1,h],[x+w1,y,w-w1,h]);}
+    else{const h1=Math.round(h*f);salas.push([x,y,w,h1],[x,y+h1,w,h-h1]);}
+  }
+  const rects=salas.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("");
+  return `<svg viewBox="-4 -4 208 158" aria-hidden="true">${rects}<rect class="ext" x="0" y="0" width="${W}" height="${H}"/></svg>`;
+}
+
+let tipo="venda";
+const grade=document.getElementById("grade"), fB=document.getElementById("f-bairro"), fQ=document.getElementById("f-quartos");
+[...new Set(imoveis.map(i=>i.b))].sort().forEach(b=>fB.add(new Option(b,b)));
+
+function render(){
+  const lista=imoveis.filter(i=>i.tipo===tipo&&(!fB.value||i.b===fB.value)&&i.q>=+fQ.value);
+  if(!lista.length){
+    grade.innerHTML=`<div class="vazio">Nenhum imóvel com esses filtros agora. <a href="#contato">Me diga o que você procura</a> e eu aviso quando aparecer.</div>`;
+    return;
+  }
+  grade.innerHTML=lista.map(i=>{
+    const msg=encodeURIComponent(`Olá, Marina! Tenho interesse no imóvel "${i.t}" em ${i.b}.`);
+    return `<article class="ficha">
+      <div class="mini">${miniPlanta(i)}</div>
+      <h3>${i.t}</h3>
+      <p class="bairro">${i.b}</p>
+      <p class="preco">${brl(i.p)}${i.tipo==="aluguel"?" <small>por mês</small>":""}</p>
+      <dl><div><dt>Área</dt><dd>${i.a} m²</dd></div><div><dt>Quartos</dt><dd>${i.q}</dd></div><div><dt>Vagas</dt><dd>${i.v}</dd></div></dl>
+      <a href="https://wa.me/${WHATSAPP}?text=${msg}" target="_blank" rel="noopener">Agendar visita</a>
+    </article>`;
+  }).join("");
+}
+document.querySelectorAll(".alterna button").forEach(b=>b.addEventListener("click",()=>{
+  tipo=b.dataset.tipo;
+  document.querySelectorAll(".alterna button").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));
+  render();
+}));
+fB.addEventListener("change",render); fQ.addEventListener("change",render);
+render();
+
+/* ---- simulador (tabela Price) ---- */
+const $=id=>document.getElementById(id);
+function simular(){
+  const V=+$("s-valor").value, e=+$("s-entrada").value/100, n=+$("s-prazo").value, a=+$("s-juros").value/100;
+  const ent=V*e, P=V-ent, i=Math.pow(1+a,1/12)-1, pmt=P*i/(1-Math.pow(1+i,-n));
+  $("o-valor").textContent=brl(V);
+  $("o-entrada").textContent=`${Math.round(e*100)}%`;
+  $("o-prazo").textContent=`${n/12} anos`;
+  $("o-juros").textContent=`${(a*100).toFixed(1).replace(".",",")}%`;
+  $("r-parcela").textContent=brl(pmt);
+  $("r-fin").textContent=brl(P);
+  $("r-ent").textContent=brl(ent);
+  $("r-renda").textContent=brl(pmt/.3);
+  $("r-total").textContent=brl(pmt*n);
+}
+document.querySelectorAll("#form-sim input").forEach(el=>el.addEventListener("input",simular));
+simular();
+
+/* ---- contato ---- */
+$("form-contato").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const nome=$("c-nome").value.trim(), w=$("c-nome-w");
+  if(!nome){w.classList.add("invalido");$("c-nome").focus();return;}
+  w.classList.remove("invalido");
+  const partes=[`Olá, Marina! Sou ${nome}.`,`Quero: ${$("c-interesse").value.toLowerCase()}.`];
+  if($("c-bairro").value.trim()) partes.push(`Bairros: ${$("c-bairro").value.trim()}.`);
+  if($("c-msg").value.trim()) partes.push($("c-msg").value.trim());
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(partes.join("\n"))}`,"_blank","noopener");
+});
+$("c-nome").addEventListener("input",()=>$("c-nome-w").classList.remove("invalido"));
+</script>
+</body>
+</html>
