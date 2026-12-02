@@ -7,78 +7,56 @@
  *
  * Layouts disponíveis:
  *   "one"  -> 1 foto grande
- *   "two"  -> 2 fotos, uma em cima da outra
+ *   "pair" -> 2 fotos em pé, lado a lado
+ *   "two"  -> 2 fotos deitadas, uma em cima da outra
  *   "trio" -> 1 foto larga em cima e 2 menores embaixo
- *   "note" -> um recado escrito à mão + 1 foto
+ *   "note" -> um recado escrito à mão + 1 foto (ou só o recado)
  *
- * "r" é a inclinação da foto em graus (pequena, entre -3 e 3).
+ * "r"   é a inclinação da foto em graus (pequena, entre -3 e 3).
+ * "pos" escolhe que parte da foto aparece quando ela é cortada
+ *       (ex.: "50% 30%" mostra mais a parte de cima).
  */
 
-const foto = (n, w = 900, h = 1100) => `https://picsum.photos/seed/ailton-${n}/${w}/${h}`;
-
 const PAGINAS = [
-  { layout: "one", fotos: [{ src: foto(1), legenda: "o começo de tudo", r: -1.4 }] },
   {
-    layout: "two",
-    fotos: [
-      { src: foto(2, 1000, 760), legenda: "café da manhã sem pressa", r: 1.2 },
-      { src: foto(3, 1000, 760), legenda: "a vista da janela", r: -1.6 },
-    ],
+    layout: "one",
+    fotos: [{ src: "fotos/natal-de-gorro.jpg", legenda: "Natal de gorro e sol forte", r: -1.4, pos: "50% 45%" }],
   },
   {
     layout: "note",
-    texto: "Aquele verão em que ninguém quis ir embora.",
-    fotos: [{ src: foto(4, 900, 700), legenda: "fim de tarde", r: 2 }],
+    texto: "Tem foto que é tirada da tela mesmo. Vale igual.",
+    fotos: [{ src: "fotos/risada-na-tela.jpg", legenda: "a risada mais gostosa", r: 1.8, pos: "50% 55%" }],
   },
   {
-    layout: "trio",
-    fotos: [
-      { src: foto(5, 1100, 760), legenda: "estrada afora", r: -0.8 },
-      { src: foto(6, 700, 700), legenda: "parada rápida", r: 1.8 },
-      { src: foto(7, 700, 700), legenda: "e mais uma", r: -2.2 },
-    ],
-  },
-  { layout: "one", fotos: [{ src: foto(8), legenda: "domingo", r: 1 }] },
-  {
-    layout: "two",
-    fotos: [
-      { src: foto(9, 1000, 760), legenda: "chegando na cidade", r: -1 },
-      { src: foto(10, 1000, 760), legenda: "a rua do hotel", r: 1.5 },
-    ],
+    layout: "one",
+    fotos: [{ src: "fotos/hora-da-musica.jpg", legenda: "hora da música", r: 1.1, pos: "50% 40%" }],
   },
   {
-    layout: "trio",
+    layout: "one",
+    fotos: [{ src: "fotos/colo-bone-baleia.jpg", legenda: "de boné de baleia", r: -1.2, pos: "50% 35%" }],
+  },
+  {
+    layout: "one",
+    fotos: [{ src: "fotos/cafe-da-manha.jpg", legenda: "café da manhã à mesa", r: 1.3, pos: "50% 45%" }],
+  },
+  {
+    layout: "pair",
     fotos: [
-      { src: foto(11, 1100, 760), legenda: "o mar mais bonito", r: 1.1 },
-      { src: foto(12, 700, 700), legenda: "pé na areia", r: -1.9 },
-      { src: foto(13, 700, 700), legenda: "sol de meio-dia", r: 1.4 },
+      { src: "fotos/pose-a-noite-1.jpg", legenda: "pose para a foto", r: -1.6, pos: "45% 55%" },
+      { src: "fotos/pose-a-noite-2.jpg", legenda: "e mais uma, pra garantir", r: 1.7, pos: "45% 55%" },
     ],
   },
   {
-    layout: "note",
-    texto: "Algumas fotos saíram tortas. Ficaram assim mesmo.",
-    fotos: [{ src: foto(14, 900, 700), legenda: "prova disso", r: -2.4 }],
-  },
-  { layout: "one", fotos: [{ src: foto(15), legenda: "a melhor luz do dia", r: -0.9 }] },
-  {
-    layout: "two",
+    layout: "pair",
     fotos: [
-      { src: foto(16, 1000, 760), legenda: "voltando pra casa", r: 1.7 },
-      { src: foto(17, 1000, 760), legenda: "quase lá", r: -1.1 },
-    ],
-  },
-  {
-    layout: "trio",
-    fotos: [
-      { src: foto(18, 1100, 760), legenda: "todo mundo junto", r: -1.3 },
-      { src: foto(19, 700, 700), legenda: "risadas", r: 2 },
-      { src: foto(20, 700, 700), legenda: "mais risadas", r: -1.5 },
+      { src: "fotos/beijo-na-bochecha.jpg", legenda: "beijo na bochecha", r: 1.4, pos: "55% 45%" },
+      { src: "fotos/dia-de-bandeirinhas.jpg", legenda: "dia de bandeirinhas", r: -1.5, pos: "50% 45%" },
     ],
   },
   {
     layout: "note",
     texto: "Ainda tem muita página em branco por vir.",
-    fotos: [{ src: foto(21, 900, 700), legenda: "até a próxima", r: 1.3 }],
+    fotos: [],
   },
 ];
 
@@ -111,6 +89,7 @@ function criarFoto(f, i) {
   img.src = f.src;
   img.alt = f.legenda || "";
   img.decoding = "async";
+  if (f.pos) img.style.objectPosition = f.pos;
   frame.append(img);
 
   for (const c of ["tl", "tr", "br", "bl"]) {

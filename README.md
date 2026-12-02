@@ -8,15 +8,17 @@ Abra o `index.html` no navegador. Não precisa instalar nada.
 
 ## Como trocar as fotos
 
-1. Coloque suas fotos numa pasta `fotos/`.
+1. Coloque suas fotos na pasta `fotos/`.
 2. No `script.js`, edite a lista `PAGINAS`:
 
 ```js
 { layout: "one", fotos: [{ src: "fotos/praia.jpg", legenda: "domingo na praia", r: -1.5 }] }
 ```
 
-Layouts disponíveis: `one` (1 foto), `two` (2 fotos), `trio` (3 fotos) e `note` (recado escrito à mão + 1 foto).
-`r` é a inclinação da foto em graus.
+Layouts disponíveis: `one` (1 foto), `pair` (2 fotos em pé, lado a lado), `two` (2 fotos deitadas), `trio` (3 fotos) e `note` (recado escrito à mão, com ou sem foto).
+`r` é a inclinação da foto em graus. `pos` escolhe que parte da foto aparece quando ela é cortada (ex.: `"50% 30%"` mostra mais a parte de cima).
+
+Dica: fotos com cerca de 1000 a 1300 px no lado maior carregam rápido e ficam nítidas.
 
 ## Navegação
 

@@ -347,6 +347,24 @@ body {
 }
 .page--one .photo { width: 90%; height: 92%; }
 
+.page--pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+  gap: calc(var(--pw) * .05);
+  align-items: start;
+}
+.page--pair .photo { height: 74%; }
+.page--pair .photo:nth-child(2) { align-self: end; }
+.page--pair figcaption {
+  font-size: max(15px, calc(var(--pw) * .056));
+  line-height: .95;
+}
+
+/* Recado sozinho, sem foto */
+.page--note:not(:has(.photo)) { justify-content: center; align-items: center; }
+.page--note:not(:has(.photo)) .note { font-size: calc(var(--pw) * .11); text-align: center; }
+
 .page--two {
   display: grid;
   grid-template-rows: 1fr 1fr;
