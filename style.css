@@ -8,39 +8,40 @@
   --ink: #2c2b28;
   --pencil: #5f5c55;
 
-  /* Tamanho da página: cabe na altura e na largura da tela */
+  /* Tamanho da página: as duas cabem na altura e na largura da tela */
   --ratio: 0.72;
-  --ph: min(74vh, 680px, calc(86vw / var(--ratio)));
+  --ph: min(74vh, 680px, calc((100vw - 48px) / 2 / var(--ratio)));
   --pw: calc(var(--ph) * var(--ratio));
 
   --ease-book: cubic-bezier(.62, .04, .24, 1);
   --open-time: 1.7s;
+  --escala-capa: 1; /* tamanho do álbum fechado */
 
-  /* A folha que vira é cortada em faixas (igual ao FAIXAS do script.js) */
+  /* A folha que vira é cortada em faixas (o script.js ajusta o número) */
   --faixas: 12;
   --faixa: calc(var(--pw) / var(--faixas));
 }
 
 @supports (height: 1svh) {
-  :root { --ph: min(74svh, 680px, calc(86vw / var(--ratio))); }
+  :root { --ph: min(74svh, 680px, calc((100vw - 48px) / 2 / var(--ratio))); }
 }
 
-/* Celular em pé: página mais alta, ocupando quase toda a largura */
+/* Celular em pé: as duas páginas ocupam quase toda a largura */
 @media (max-width: 640px) and (orientation: portrait) {
   :root {
-    --ratio: 0.66;
-    --ph: min(76vh, calc(90vw / var(--ratio)));
+    --ratio: 0.68;
+    --ph: min(76vh, calc((100vw - 26px) / 2 / var(--ratio)));
   }
   @supports (height: 1svh) {
-    :root { --ph: min(76svh, calc(90vw / var(--ratio))); }
+    :root { --ph: min(76svh, calc((100vw - 26px) / 2 / var(--ratio))); }
   }
 }
 
 /* Celular deitado / telas baixas */
 @media (max-height: 520px) and (orientation: landscape) {
-  :root { --ph: min(70vh, calc(86vw / var(--ratio))); }
+  :root { --ph: min(70vh, calc((100vw - 48px) / 2 / var(--ratio))); }
   @supports (height: 1svh) {
-    :root { --ph: min(70svh, calc(86vw / var(--ratio))); }
+    :root { --ph: min(70svh, calc((100vw - 48px) / 2 / var(--ratio))); }
   }
 }
 
@@ -90,9 +91,11 @@ body {
   transition: transform var(--open-time) var(--ease-book);
 }
 
-/* Fechado, ou no celular: só a metade direita fica no centro da tela */
-.is-closed .livro,
-.is-narrow .livro { transform: translateX(calc(var(--pw) * -.5)); }
+/* Fechado: só a metade direita (a capa) fica no centro da tela */
+.is-closed .livro { transform: scale(var(--escala-capa)) translateX(-25%); }
+
+/* Com zoom, o dedo move a tela livremente */
+.is-zoomed .livro { touch-action: auto; }
 
 html.is-ready .livro { cursor: grab; }
 html.is-turning .livro { cursor: grabbing; }
@@ -608,6 +611,184 @@ html:not(.is-closed) .btn--open { opacity: 0; visibility: hidden; transition: op
 .btn--foil:hover { background: rgba(205, 170, 98, .12); }
 .btn--foil:focus-visible { outline-color: var(--foil); }
 
+.capa-btn {
+  position: fixed;
+  z-index: 11;
+  top: calc(env(safe-area-inset-top) + 4px);
+  left: calc(env(safe-area-inset-left) + 10px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--cloth);
+  font: 500 14px/1 "Figtree", sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: background-color .2s, opacity .4s, visibility 0s .4s;
+}
+html.is-ready .capa-btn {
+  opacity: 1;
+  visibility: visible;
+  transition: background-color .2s, opacity .4s;
+}
+.capa-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.capa-btn:hover { background: rgba(35, 66, 58, .1); }
+.capa-btn:focus-visible { outline: 2px solid var(--cloth); outline-offset: -2px; }
+
+/* ---------- Player de música ---------- */
+
+.player {
+  position: fixed;
+  z-index: 12;
+  top: calc(env(safe-area-inset-top) + 4px);
+  right: calc(env(safe-area-inset-right) + 10px);
+  color: var(--cloth);
+}
+.player [hidden] { display: none; }
+
+.player__barra { display: flex; }
+
+.player__btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+.player__btn:hover,
+.player__btn[aria-expanded="true"] { background: rgba(35, 66, 58, .1); }
+.player__btn:focus-visible { outline: 2px solid var(--cloth); outline-offset: -2px; }
+.player__btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.player__btn .icone-linha {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.player:not(.is-playing) .icone-pausar,
+.player.is-playing .icone-tocar { display: none; }
+
+.player__painel {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: min(280px, calc(100vw - 20px));
+  padding: 16px 18px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow:
+    0 1px 2px rgba(36, 48, 38, .2),
+    0 18px 36px -14px rgba(20, 36, 28, .5);
+}
+
+.player__topo {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.player__nome {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.player__titulo,
+.player__artista,
+.player__aviso { margin: 0; }
+.player__titulo {
+  font-family: "Gloock", serif;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.player__artista {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pencil);
+}
+.player__artista:empty { display: none; }
+
+.player__faixa {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--cloth);
+  cursor: pointer;
+}
+.player__faixa:disabled { cursor: default; }
+.player__faixa:focus-visible {
+  outline: 2px solid var(--cloth);
+  outline-offset: 0;
+  border-radius: 6px;
+}
+
+.player__tempos {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pencil);
+}
+.player__volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--pencil);
+}
+.player__opcao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(35, 66, 58, .15);
+  font-size: 13px;
+  color: var(--pencil);
+  cursor: pointer;
+}
+.player__opcao input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--cloth);
+  cursor: pointer;
+}
+.player__opcao input:focus-visible { outline: 2px solid var(--cloth); outline-offset: 2px; }
+.player__aviso {
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #8a2f22;
+}
+
 .pager,
 .hint {
   margin: 0;
@@ -632,10 +813,35 @@ html.is-ready:not(.has-turned):not(.is-turning) .hint { opacity: 1; }
   .btn--open { padding: 11px 20px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root { --open-time: .01s; }
-  .photo figcaption, .note, .hint, .controles {
-    transition-duration: .01s !important;
-    transition-delay: 0s !important;
+/* Celular em pé: com duas páginas na tela, tudo ocupa mais espaço na página */
+@media (max-width: 640px) and (orientation: portrait) {
+  .page { padding: calc(var(--pw) * .065); }
+  .page--texto {
+    padding: calc(var(--pw) * .09);
+    gap: calc(var(--pw) * .045);
   }
+  .texto__titulo { font-size: calc(var(--pw) * .098); }
+  .texto__corpo,
+  .texto__assinatura { font-size: calc(var(--pw) * .1); line-height: 1.08; }
+
+  .photo figcaption { font-size: calc(var(--pw) * .08); }
+  .page--trio .photo:not(:first-child) figcaption { font-size: calc(var(--pw) * .075); }
+  .page--par .photo { gap: calc(var(--pw) * .03); }
+  .note { font-size: calc(var(--pw) * .105); }
+  .title-note { font-size: calc(var(--pw) * .066); }
+  .foil--sub { font-size: calc(var(--pw) * .042); letter-spacing: .1em; }
+  .page--back .btn--foil { padding: 0 10px; font-size: 12px; }
+  .hint { max-width: 92vw; text-align: center; }
+}
+
+/* Celular em pé: a capa fechada fica grande e diminui ao abrir */
+@media (max-width: 640px) and (max-aspect-ratio: 2/3) {
+  :root { --escala-capa: 1.55; }
+}
+
+/* Animações desligadas no painel */
+.sem-animacao { --open-time: .01s; }
+.sem-animacao :is(.photo figcaption, .note, .hint, .controles, .capa-btn) {
+  transition-duration: .01s !important;
+  transition-delay: 0s !important;
 }

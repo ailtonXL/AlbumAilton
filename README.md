@@ -22,14 +22,32 @@ Layouts disponíveis: `one` (1 foto em pé), `par` (2 fotos em pé), `two` (2 fo
 
 ## Como mudar os agradecimentos
 
-No `script.js`, procure por `layout: "texto"` e edite o `titulo`, o `texto` e a `assinatura`. Em telas largas, os textos ficam à esquerda, de frente para as fotos. Se você adicionar ou remover uma página no meio da lista, as seguintes trocam de lado.
+No `script.js`, procure por `layout: "texto"` e edite o `titulo`, o `texto` e a `assinatura`. Os textos ficam à esquerda, de frente para as fotos. Se você adicionar ou remover uma página no meio da lista, as seguintes trocam de lado.
+
+## Música
+
+O player fica no canto superior direito. O primeiro botão toca e pausa; a nota musical abre o tempo, o volume e a opção de animações. A música não começa sozinha.
+
+Para trocar, coloque um arquivo MP3, M4A ou WAV na pasta `musicas/` e edite a lista `MUSICAS` no `player.js`:
+
+```js
+{ src: "musicas/nossa-musica.mp3", titulo: "Nossa música", artista: "Nome do artista" }
+```
+
+Com mais de uma música, aparecem os botões de anterior e próxima. O player toca um trecho de 4min29s de "Instrumental Acoustic Worship". O "Tema do álbum" (`musicas/tema-do-album.wav`), um instrumental original, está fora da lista, mas pode ser usado de novo. O GitHub não aceita arquivos com mais de 100 MB.
 
 ## Navegação
 
 - Arraste a página com o mouse ou com o dedo. Se soltar no começo, ela volta.
 - Clique ou toque no lado direito para avançar e no esquerdo para voltar.
 - Também funcionam as setas na tela, as teclas ← e → e a roda do mouse.
-- Em telas largas aparecem duas páginas. No celular, uma por vez.
+- Sempre aparecem duas páginas. No celular, deite o aparelho ou use dois dedos para ampliar; com zoom, o dedo move a tela.
+- As animações vêm ligadas, mesmo se o aparelho pedir menos movimento. Para desligar, toque na nota musical e desmarque "Animações do álbum".
+- Para voltar à capa, use o botão "Voltar à capa" em qualquer página ou volte mais uma vez a partir da primeira.
 - No fim, o botão "Fechar o álbum" volta as folhas e fecha a capa.
 
 Para deixar a virada mais rápida ou mais lenta, mude `TEMPO_VIRADA` no `script.js`.
+
+## Ao publicar mudanças
+
+Se mudar `style.css`, `script.js` ou `player.js`, aumente o número depois de `?v=` nos três links do `index.html`. Assim, o navegador baixa os arquivos novos junto com a página.
